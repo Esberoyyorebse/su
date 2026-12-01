@@ -21,7 +21,7 @@ function tab(m){mode=m;$("#t1").className=m==1?"on":"";$("#t2").className=m==2?"
 $("#t1").onclick=()=>tab(1);$("#t2").onclick=()=>tab(2);
 setInterval(()=>$("#clk").textContent=new Date().toLocaleTimeString("tr-TR"),250);
 $("#go").onclick=()=>{const n=id=>+$(id).value,fk=n("#fk")||C.factor;store.set("fk2",fk);
-const d=Math.hypot(n("#tx")-n("#sx"),n("#ty")-n("#sy")),sp=C.units[$("#civ").value][$("#un").value]*($("#dm").checked?2:1),dur=d/sp*fk,now=new Date();
+const d=Math.hypot(n("#tx")-n("#sx"),n("#ty")-n("#sy")),sp=C.units[$("#civ").value][$("#un").value]*($("#dm").checked?2:1),dur=Math.ceil(d/sp*fk-1e-6),now=new Date();
 const row=(k,x)=>'<div class="item"><span class="mu">'+k+'</span><b>'+x+'</b></div>',f=t=>t.toLocaleTimeString("tr-TR");
 let h;
 if(mode==1){h='<b>Varış tahmini</b><span class="big">'+hms(dur)+'</span>'+row("Mesafe",d.toFixed(2))+row("Hız",sp)+row("Çıkış",f(now))+row("Varış",f(new Date(now.getTime()+dur*1000)))}
