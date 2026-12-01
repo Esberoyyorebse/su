@@ -1,0 +1,10 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090b"><link rel="stylesheet" href="style.css"><title>Boş Hesap Listesi</title></head><body>
+<a class="back" href="index.html">‹</a><h1>Boş Hesap Listesi</h1><p class="s">Oyuncular ekler, topluluk doğrular.</p>
+<div class="card">⚠ Lütfen sadece aktif olmayan offline hesapları yazın.<br><span class="mu">✓ Doğru: hesap boş. ✕ Boş değil: hesap boş değil. Aynı tarayıcı aynı isim için tek oya sahiptir; tercih sonradan değiştirilebilir.</span></div>
+<div class="row"><input id="n" placeholder="Hesap adı"><button id="add" style="flex:0 0 auto">Ekle</button></div><div id="l"></div>
+<div class="by" data-by></div><script src="config.js"></script><script src="common.js"></script><script>
+let a=store.get("empty",[]);
+function draw(){$("#l").innerHTML=a.map((i,k)=>'<div class="item"><span>'+esc(i.n)+'<br><small class="mu">✓ '+i.y+' · ✕ '+i.no+'</small></span><button class="'+(i.my==="y"?"":"g")+'" data-k="'+k+'" data-v="y">✓ Doğru</button><button class="'+(i.my==="n"?"":"g")+'" data-k="'+k+'" data-v="n">✕ Boş değil</button></div>').join("");store.set("empty",a)}
+$("#add").onclick=()=>{const n=$("#n").value.trim();if(n&&!a.some(i=>i.n.toLowerCase()===n.toLowerCase())){a.push({n,y:0,no:0,my:""});$("#n").value="";draw()}};
+$("#l").onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;const i=a[k],v=e.target.dataset.v;if(i.my==="y")i.y--;if(i.my==="n")i.no--;if(i.my===v)i.my="";else{i.my=v;v==="y"?i.y++:i.no++}draw()};draw();
+</script></body></html>

@@ -1,0 +1,31 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090b"><link rel="stylesheet" href="style.css"><title>Mesafe &amp; Kilit</title></head><body>
+<a class="back" href="index.html">‹</a><h1>Mesafe &amp; Kilit</h1><p class="s">Varış ve dönüş zamanını saniyesine kadar hesapla.</p>
+<div class="card">Anlık saat<span class="big" id="clk">--:--:--</span></div>
+<div class="tabs"><button id="t1" class="on">Varış</button><button id="t2">Kilit</button></div>
+<div class="card">
+<b>Kaynak</b><div class="row"><input id="sx" type="number" inputmode="numeric" placeholder="X"><input id="sy" type="number" inputmode="numeric" placeholder="Y"></div>
+<b>Hedef</b><div class="row"><input id="tx" type="number" inputmode="numeric" placeholder="X"><input id="ty" type="number" inputmode="numeric" placeholder="Y"></div>
+<div class="row"><label class="f">Irk<select id="civ"></select></label><label class="f">Birlik<select id="un"></select></label></div>
+<p class="mu" style="margin:0 0 8px">Karışık orduda en yavaş birliği seç.</p>
+<label><input type="checkbox" id="dm" style="width:auto"> 💎 <b>Elmaslı gidiş</b> <span class="mu">(süre yarıya iner)</span></label>
+<div class="row hide" id="lk"><label class="f">Rakibin hedefe varış saati<input id="at" type="time" step="1"></label></div>
+<button id="go" style="width:100%;margin-top:12px">Hesapla</button>
+<details><summary>Ayarlar</summary><label class="f" style="margin-top:8px">Hız faktörü (sn)<input id="fk" type="number" step="any" min="0"></label></details></div>
+<div class="card hide" id="out"></div>
+<div class="by" data-by></div><script src="config.js"></script><script src="common.js"></script><script>
+let mode=1;
+$("#civ").innerHTML=Object.keys(C.units).map(u=>"<option>"+u+"</option>").join("");
+const fill=()=>{$("#un").innerHTML=Object.entries(C.units[$("#civ").value]).map(([k,v])=>"<option value=\""+k+"\">"+k+" · Hız "+v+"</option>").join("")};
+$("#civ").onchange=fill;fill();$("#fk").value=store.get("fk2",C.factor);
+function tab(m){mode=m;$("#t1").className=m==1?"on":"";$("#t2").className=m==2?"on":"";$("#lk").classList.toggle("hide",m==1);$("#out").classList.add("hide")}
+$("#t1").onclick=()=>tab(1);$("#t2").onclick=()=>tab(2);
+setInterval(()=>$("#clk").textContent=new Date().toLocaleTimeString("tr-TR"),250);
+$("#go").onclick=()=>{const n=id=>+$(id).value,fk=n("#fk")||C.factor;store.set("fk2",fk);
+const d=Math.hypot(n("#tx")-n("#sx"),n("#ty")-n("#sy")),sp=C.units[$("#civ").value][$("#un").value]*($("#dm").checked?2:1),dur=d/sp*fk,now=new Date();
+const row=(k,x)=>'<div class="item"><span class="mu">'+k+'</span><b>'+x+'</b></div>',f=t=>t.toLocaleTimeString("tr-TR");
+let h;
+if(mode==1){h='<b>Varış tahmini</b><span class="big">'+hms(dur)+'</span>'+row("Mesafe",d.toFixed(2))+row("Hız",sp)+row("Çıkış",f(now))+row("Varış",f(new Date(now.getTime()+dur*1000)))}
+else{let ar=new Date(now);const t=$("#at").value;if(t){const p=t.split(":");ar.setHours(+p[0],+p[1],+(p[2]||0),0)}
+h='<b>Kilit zamanı</b><span class="big">'+f(new Date(ar.getTime()+dur*1000))+'</span>'+row("Hedefe varış",f(ar))+row("Mesafe",d.toFixed(2))+row("Rakip hızı",sp)+row("Gidiş süresi",hms(dur))+row("Dönüş süresi",hms(dur))}
+$("#out").innerHTML=h;$("#out").classList.remove("hide")};
+</script></body></html>

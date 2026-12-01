@@ -1,0 +1,13 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090b"><link rel="stylesheet" href="style.css"><title>Günlük Takip</title></head><body>
+<a class="back" href="index.html">‹</a><h1>Günlük Yüzlük Takibi</h1><p class="s">Bugünkü yüzlük durumunu tek tek işaretle.</p>
+<div class="card">Bugünkü durum <b id="st">0 / 0</b></div>
+<div class="row"><input id="n" placeholder="Hesap adı"><button id="add" style="flex:0 0 auto">Ekle</button></div>
+<div id="l"></div><button class="g" id="rs">Günlüğü sıfırla</button>
+<div class="by" data-by></div><script src="config.js"></script><script src="common.js"></script><script>
+const day=new Date().toDateString();let d=store.get("daily",{day,items:[]});if(d.day!==day){d.day=day;d.items.forEach(i=>i.ok=false)}
+function draw(){$("#l").innerHTML=d.items.map((i,k)=>'<label class="item"><input type="checkbox" data-k="'+k+'" '+(i.ok?"checked":"")+'><span>'+esc(i.n)+'</span><button class="g" data-x="'+k+'">Sil</button></label>').join("");
+$("#st").textContent=d.items.filter(i=>i.ok).length+" / "+d.items.length;store.set("daily",d)}
+$("#add").onclick=()=>{const n=$("#n").value.trim();if(n){d.items.push({n,ok:false});$("#n").value="";draw()}};
+$("#l").onclick=e=>{if(e.target.dataset.x){e.preventDefault();d.items.splice(e.target.dataset.x,1);draw()}else if(e.target.dataset.k)d.items[e.target.dataset.k].ok=e.target.checked,draw()};
+$("#rs").onclick=()=>{d.items.forEach(i=>i.ok=false);draw()};draw();
+</script></body></html>
