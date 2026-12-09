@@ -1,0 +1,39 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090b"><link rel="stylesheet" href="style.css"><title>Yağma Listesi</title>
+<style>ol{padding-left:1.2em;margin:.4em 0}li{margin:.5em 0}code{background:#0a0e12;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em}textarea{width:100%;height:84px;font:12px ui-monospace,monospace;color:var(--tx);background:#0a0e12;border:1px solid var(--line);border-radius:10px;padding:8px}.msg{color:var(--ac2);min-height:1.4em;margin:6px 0 0}</style></head><body>
+<a class="back" href="index.html">‹</a><h1>Yağma Listesi</h1><p class="s">Oyunun üstünde duran, sürüklenebilir yağma listen.</p>
+
+<div class="card"><b>Neler yapar?</b>
+<ul style="padding-left:1.2em;margin:.5em 0">
+<li>İsim + koordinat (X,Y) kaydedersin, alt alta numaralı liste olur.</li>
+<li><b>GİT</b> oyunun Arama penceresini açıp koordinatı kendisi yazar, seni köye götürür.</li>
+<li>Sıra değiştirme, düzenleme, silme, arama, "En son gidildi" işareti.</li>
+<li>Tümünü kopyala (sadece isimler alt alta) ve tümünü temizle.</li>
+<li>Telefonda da bilgisayarda da tarayıcıdan çalışır. Oyunun mobil uygulamasında çalışmaz.</li>
+</ul></div>
+
+<div class="card"><b>Kurulum (bir kere)</b>
+<ol>
+<li>Aşağıdaki <b>Bağlantıyı kopyala</b> düğmesine bas.</li>
+<li>Tarayıcıda herhangi bir sayfayı yer imine ekle. Yer iminin adını <code>Yağma</code> yap.</li>
+<li>Yer imini düzenle, <b>adres</b> kısmındakini silip kopyaladığını yapıştır, kaydet.</li>
+<li>Oyundayken adres çubuğuna <code>Yağma</code> yaz, çıkan yer imine dokun. ⚔ ikonu gelir. Bilgisayarda yer imleri çubuğundan tek tıkla açılır.</li>
+</ol>
+<button id="cp" style="width:100%;margin-top:6px">Bağlantıyı kopyala</button>
+<p class="msg" id="msg"></p>
+<details><summary>Çalışmazsa: yedek yöntem</summary>
+<p>Oyun dışarıdan kod yüklemeyi engellerse tüm kodu yer iminin içine koyabilirsin. Aynı kurulum, sadece adres kısmına bu kopyalanır.</p>
+<button class="g" id="cp2" style="width:100%">Tüm kodu kopyala (yedek)</button><p class="msg" id="msg2"></p></details></div>
+
+<div class="card"><b>Burada dene</b><p class="mu" style="margin:.4em 0 8px">Listeyi burada da açabilirsin ama liste her sitede ayrı tutulur. Oyunda kullandığın liste, oyun sitesinde yer imiyle açtığındaki listedir. GİT sadece oyunda çalışır.</p>
+<button class="g" id="try" style="width:100%">Önizlemeyi aç</button></div>
+
+<div class="by" data-by></div><script src="config.js"></script><script src="common.js"></script><script>
+const src=new URL("yagma.js",location.href).href;
+const loader="javascript:(function(){var s=document.createElement('script');s.src='"+src+"?t='+Date.now();document.body.appendChild(s)})();";
+function copy(t,el,ok){const done=()=>{el.textContent=ok;setTimeout(()=>el.textContent="",2500)};
+ const fb=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){el.textContent="Kopyalanamadı"}a.remove()};
+ navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(done,fb):fb()}
+$("#cp").onclick=()=>copy(loader,$("#msg"),"Kopyalandı. Yer iminin adresine yapıştır.");
+$("#cp2").onclick=()=>fetch("yagma.js").then(r=>r.text()).then(c=>copy("javascript:"+encodeURIComponent(c),$("#msg2"),"Kodun tamamı kopyalandı. Yer iminin adresine yapıştır.")).catch(()=>$("#msg2").textContent="Kod alınamadı");
+$("#try").onclick=()=>{if(window.__esbYagma)window.__esbYagma.toggle();else{const s=document.createElement("script");s.src="yagma.js";document.body.appendChild(s)}};
+</script></body></html>
