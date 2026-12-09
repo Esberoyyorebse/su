@@ -7,7 +7,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VER = 4;
+  var VER = 5;
   if (window.__esbYagma && window.__esbYagma.v === VER) { window.__esbYagma.toggle(); return; }
   // eski sürüm sayfada kaldıysa temizle
   [].slice.call(document.querySelectorAll('body > div')).forEach(function (d) { if (d.shadowRoot && d.shadowRoot.getElementById('ico')) d.remove(); });
@@ -26,7 +26,13 @@
 
   root.innerHTML = '<style>' +
     '*{box-sizing:border-box;font-family:Georgia,serif}' +
-    '.ico{position:fixed;width:56px;height:56px;border-radius:14px;background:#1c1409;border:2px solid #c9a24a;color:#e8c872;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 10px #000a;cursor:pointer}' +
+    '.ico{position:fixed;height:54px;border-radius:14px;background:#1c1409;border:2px solid #c9a24a;color:#e8c872;display:flex;align-items:center;gap:4px;padding:4px;user-select:none;-webkit-user-select:none;box-shadow:0 3px 10px #000a}' +
+    '.ib{height:44px;min-width:50px;border-radius:9px;border:1px solid #6b5a2e;background:#3a3020;color:#f1d98a;font-size:12px;line-height:1.15;padding:0 6px}' +
+    '.ib.sm2{min-width:34px;font-size:17px}' +
+    '.imid{min-width:92px;max-width:130px;text-align:center;touch-action:none;cursor:pointer;line-height:1.25}' +
+    '.imid b{display:block;font-size:14px}.imid span{display:block;font-size:11px;color:#c9b27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.itoast{position:absolute;left:0;right:0;top:-36px;background:#111;border:1px solid #c9a24a;color:#fff;border-radius:8px;font-size:12px;padding:5px 8px;display:none;text-align:center}' +
+    '.row.done .nm{opacity:.5}.row.done .no_{color:#6fd16f}.ft .btn{font-size:13px;padding:0 6px}' +
     '.cx{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#a02020;border:1px solid #e0b040;color:#fff;font-size:14px;line-height:19px;text-align:center}' +
     '.ico small{font-size:10px;margin-top:2px;color:#e8c872}' +
     '.pan{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);width:min(98vw,560px);height:55vh;background:#201b14;border:2px solid #4a3d22;border-radius:12px;color:#eee;display:none;flex-direction:column;box-shadow:0 6px 24px #000c;overflow:hidden}' +
@@ -56,15 +62,15 @@
     '.bx .btn{margin:12px 6px 0;min-width:80px}' +
     '.toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:#111;color:#fff;border:1px solid #c9a24a;padding:8px 14px;border-radius:8px;font-size:14px;display:none}' +
     '</style>' +
-    '<div class="ico" id="ico">⚔<small>Yağma</small><span class="cx" id="cx">×</span></div>' +
+    '<div class="ico" id="ico"><button class="ib" id="iPrev">◀<br>Geri</button><div class="imid" id="imid" title="Dokun: aynı köye tekrar git. Sürükle: taşı"><b id="iCnt">⚔</b><span id="iNm"></span></div><button class="ib" id="iNext">İleri<br>▶</button><button class="ib sm2" id="iList">☰</button><span class="cx" id="cx">×</span><div class="itoast" id="itoast"></div></div>' +
     '<div class="pan" id="pan">' +
-    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v4</span></div>' +
+    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v5</span></div>' +
     '  <button class="hb" id="bBig" title="Büyüt/Küçült">⤢</button><button class="hb" id="bMin" title="İkona küçült">–</button><button class="hb x" id="bX" title="Kapat">✕</button></div>' +
     ' <div class="tb"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button></div>' +
     ' <div class="form" id="form"><input id="fN" placeholder="İsim"><input id="fC" placeholder="X,Y  (25155,5175)" inputmode="text">' +
     '  <button class="btn ok" id="fOk">Kaydet</button><button class="btn no" id="fNo">İptal</button></div>' +
     ' <div class="lst" id="lst"></div>' +
-    ' <div class="ft"><button class="btn" id="bClr">Tümünü temizle</button><button class="btn" id="bCpy">Tümünü kopyala</button></div>' +
+    ' <div class="ft"><button class="btn" id="bRst">Turu sıfırla</button><button class="btn" id="bClr">Tümünü temizle</button><button class="btn" id="bCpy">Tümünü kopyala</button></div>' +
     ' <div class="ov" id="ov"><div class="bx"><div id="ovT"></div><button class="btn" id="ovY">Evet</button><button class="btn" id="ovN">Hayır</button></div></div>' +
     ' <div class="toast" id="toast"></div>' +
     '</div>';
@@ -74,36 +80,61 @@
 
   // ---- ikon konumu + sürükleme
   function place() {
-    var p = S.pos || { x: window.innerWidth - 70, y: 180 };
-    p.x = Math.max(0, Math.min(window.innerWidth - 56, p.x));
+    var w = ico.offsetWidth || 240, p = S.pos || { x: Math.max(0, window.innerWidth - 260), y: 180 };
+    p.x = Math.max(0, Math.min(window.innerWidth - w, p.x));
     p.y = Math.max(0, Math.min(window.innerHeight - 56, p.y));
     S.pos = p; ico.style.left = p.x + 'px'; ico.style.top = p.y + 'px';
   }
-  var drag = null;
-  ico.addEventListener('pointerdown', function (e) {
-    if (e.composedPath()[0] === $('cx')) return;
+  var imid = $('imid'), drag = null;
+  imid.addEventListener('pointerdown', function (e) {
     drag = { sx: e.clientX, sy: e.clientY, ox: S.pos.x, oy: S.pos.y, moved: false };
-    ico.setPointerCapture(e.pointerId);
+    imid.setPointerCapture(e.pointerId);
   });
-  ico.addEventListener('pointermove', function (e) {
+  imid.addEventListener('pointermove', function (e) {
     if (!drag) return;
     var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (Math.abs(dx) + Math.abs(dy) > 8) drag.moved = true;
     if (drag.moved) { S.pos = { x: drag.ox + dx, y: drag.oy + dy }; place(); }
   });
-  ico.addEventListener('pointerup', function () {
+  imid.addEventListener('pointerup', function () {
     if (!drag) return;
     var m = drag.moved; drag = null; save();
-    if (!m) setOpen(true);
+    if (!m) repeat();
   });
+
+  // ---- köy gezme: ileri / geri / tekrar
+  function curIdx() { for (var i = 0; i < S.items.length; i++) if (S.items[i].id === S.last) return i; return -1; }
+  function updateIco() {
+    var n = S.items.length, c = curIdx(), rem = S.items.filter(function (i) { return !i.done; }).length;
+    $('iCnt').textContent = '⚔ ' + (c >= 0 ? (c + 1) : '–') + '/' + n;
+    $('iNm').textContent = (c >= 0 ? S.items[c].name + ' · ' : '') + 'kalan ' + rem;
+  }
+  function go(it) {
+    S.last = it.id; it.done = true; save(); updateIco(); render();
+    goTo(it.x, it.y, function (ok, why) { if (ok) { if (S.open) setOpen(false); } else toast('Olmadı: ' + why); });
+  }
+  function next() {
+    var n = S.items.length; if (!n) { toast('Liste boş'); return; }
+    var c = curIdx();
+    for (var k = 1; k <= n; k++) { var it = S.items[(c + k + n) % n]; if (!it.done) { go(it); return; } }
+    toast('Tur bitti. Listeden "Turu sıfırla"');
+  }
+  function prev() {
+    var n = S.items.length; if (!n) { toast('Liste boş'); return; }
+    var c = curIdx(); go(S.items[c <= 0 ? n - 1 : c - 1]);
+  }
+  function repeat() {
+    var c = curIdx(); if (c < 0) { next(); return; } go(S.items[c]);
+  }
+  $('iNext').onclick = next; $('iPrev').onclick = prev; $('iList').onclick = function () { setOpen(true); };
 
   function setOpen(v) {
     S.open = v; pan.classList.toggle('show', v); ico.style.display = v ? 'none' : 'flex'; save();
     if (v) render();
   }
   function toast(t) {
-    var el = $('toast'); el.textContent = t; el.style.display = 'block';
-    clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 1800);
+    var el = S.open ? $('toast') : $('itoast'); el.textContent = t; el.style.display = 'block';
+    clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 2200);
   }
   function confirmBox(text, yes) {
     $('ovT').textContent = text; $('ov').classList.add('show');
@@ -175,19 +206,20 @@
   // ---- liste
   function uid() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   function render() {
+    updateIco();
     lst.innerHTML = '';
     var q = S.q.toLowerCase(), shown = 0;
     S.items.forEach(function (it, idx) {
       if (q && (it.name + ' ' + it.x + ',' + it.y).toLowerCase().indexOf(q) < 0) return;
       shown++;
-      var r = document.createElement('div'); r.className = 'row';
-      var n = document.createElement('div'); n.className = 'no_'; n.textContent = idx + 1;
+      var r = document.createElement('div'); r.className = 'row' + (it.done ? ' done' : '');
+      var n = document.createElement('div'); n.className = 'no_'; n.textContent = it.done ? '✓' : idx + 1; n.onclick = function () { it.done = !it.done; save(); updateIco(); render(); };
       var inf = document.createElement('div'); inf.className = 'inf';
       var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name;
       var co = document.createElement('div'); co.className = 'co'; co.textContent = it.x + ', ' + it.y;
       if (S.last === it.id) { var l = document.createElement('span'); l.className = 'last'; l.textContent = 'En son gidildi'; co.appendChild(l); }
       inf.appendChild(nm); inf.appendChild(co);
-      var git = btn('git', 'GİT', function () { S.last = it.id; save(); goTo(it.x, it.y, function (ok, why) { if (ok) setOpen(false); else { render(); toast('Olmadı: ' + why); } }); });
+      var git = btn('git', 'GİT', function () { go(it); });
       var ed = btn('sm', '✎', function () { editId = it.id; $('fN').value = it.name; $('fC').value = it.x + ',' + it.y; form.classList.add('show'); });
       var de = btn('sm', '🗑', function () { confirmBox('"' + it.name + '" silinsin mi?', function () { S.items.splice(S.items.indexOf(it), 1); save(); render(); }); });
       var mv = document.createElement('div'); mv.className = 'mv';
@@ -221,6 +253,7 @@
   var hidden = false;
   function hideAll() { S.open = false; save(); hidden = true; host.style.display = 'none'; }
   $('bX').onclick = function () { confirmBox('Kapatmaya emin misiniz?', hideAll); };
+  $('bRst').onclick = function () { confirmBox('Tur sıfırlansın mı? Tüm köyler yeniden gidilebilir olur.', function () { S.items.forEach(function (i) { i.done = false; }); save(); render(); toast('Tur sıfırlandı'); }); };
   $('bClr').onclick = function () {
     if (!S.items.length) { toast('Liste zaten boş'); return; }
     confirmBox('Tüm listeyi silmeyi onaylıyor musunuz?', function () { S.items = []; S.last = null; save(); render(); });
@@ -237,5 +270,5 @@
 
   window.__esbYagma = { v: VER, toggle: function () { if (hidden) { hidden = false; host.style.display = ''; setOpen(true); } else setOpen(!S.open); } };
   pan.classList.toggle('big', S.big);
-  place(); setOpen(S.open);
+  updateIco(); place(); setOpen(S.open);
 })();
