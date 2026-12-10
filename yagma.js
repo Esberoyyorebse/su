@@ -7,14 +7,14 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VER = 7;
+  var VER = 8;
   if (window.__esbYagma && window.__esbYagma.v === VER) { window.__esbYagma.toggle(); return; }
   // eski sürüm sayfada kaldıysa temizle
   [].slice.call(document.querySelectorAll('body > div')).forEach(function (d) { if (d.shadowRoot && d.shadowRoot.getElementById('ico')) d.remove(); });
   window.__esbYagma = null;
 
   var KEY = 'esb_yagma_v1';
-  var S = { items: [], groups: [], cur: null, last: null, pos: null, big: false, open: false, q: '' };
+  var S = { items: [], groups: [], cur: null, last: null, pos: null, ppos: null, big: false, open: false, q: '' };
   try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); for (var k in o) S[k] = o[k]; } } catch (e) {}
   S.q = '';
   function uid() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -25,7 +25,7 @@
   if (!S.groups.some(function (g) { return g.id === S.cur; })) S.cur = S.groups.length ? S.groups[0].id : null;
   function curG() { for (var i = 0; i < S.groups.length; i++) if (S.groups[i].id === S.cur) return S.groups[i]; return null; }
   function gItems() { return S.items.filter(function (i) { return i.gid === S.cur; }); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ items: S.items, groups: S.groups, cur: S.cur, pos: S.pos, big: S.big, open: S.open })); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ items: S.items, groups: S.groups, cur: S.cur, pos: S.pos, ppos: S.ppos, big: S.big, open: S.open })); } catch (e) {} }
 
   var host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;';
@@ -45,7 +45,7 @@
     '.ico small{font-size:10px;margin-top:2px;color:#e8c872}' +
     '.pan{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);width:min(98vw,560px);height:55vh;background:#201b14;border:2px solid #4a3d22;border-radius:12px;color:#eee;display:none;flex-direction:column;box-shadow:0 6px 24px #000c;overflow:hidden}' +
     '.pan.big{height:88vh}.pan.show{display:flex}' +
-    '.hd{display:flex;align-items:center;gap:6px;padding:8px 8px;background:#2a2318;border-bottom:1px solid #4a3d22}' +
+    '.hd{touch-action:none;cursor:move;display:flex;align-items:center;gap:6px;padding:8px 8px;background:#2a2318;border-bottom:1px solid #4a3d22}' +
     '.tt{flex:1;font-size:14px;font-weight:bold;color:#e8c872;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.hb{width:36px;height:34px;border-radius:8px;border:1px solid #6b5a2e;background:#3a3020;color:#fff;font-size:17px}' +
     '.hb.x{background:#a02020;border-color:#e0b040}' +
@@ -73,7 +73,7 @@
     '</style>' +
     '<div class="ico" id="ico"><button class="ib" id="iPrev">◀<br>Geri</button><div class="imid" id="imid" title="Dokun: aynı köye tekrar git. Sürükle: taşı"><b id="iCnt">⚔</b><span id="iNm"></span></div><button class="ib" id="iNext">İleri<br>▶</button><button class="ib sm2" id="iList">☰</button><span class="cx" id="cx">×</span><div class="itoast" id="itoast"></div></div>' +
     '<div class="pan" id="pan">' +
-    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v7</span></div>' +
+    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v8</span></div>' +
     '  <button class="hb" id="bBig" title="Büyüt/Küçült">⤢</button><button class="hb" id="bMin" title="İkona küçült">–</button><button class="hb x" id="bX" title="Kapat">✕</button></div>' +
     ' <div class="tb"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button></div>' +
     ' <div class="grp"><div class="chips" id="chips"></div><button class="sm" id="gEd" title="Grubu düzenle">✎</button><button class="sm" id="gDel" title="Grubu sil">🗑</button><button class="btn" id="gAdd">+ Grup</button></div>' +
@@ -148,9 +148,33 @@
   }
   $('iNext').onclick = next; $('iPrev').onclick = prev; $('iList').onclick = function () { setOpen(true); };
 
+  // ---- büyük pencereyi taşıma (başlık çubuğundan sürükle)
+  function applyPanPos() {
+    if (!S.ppos) { pan.style.left = ''; pan.style.top = ''; pan.style.bottom = ''; pan.style.transform = ''; return; }
+    var w = pan.offsetWidth, h = pan.offsetHeight;
+    S.ppos.x = Math.max(0, Math.min(window.innerWidth - w, S.ppos.x));
+    S.ppos.y = Math.max(0, Math.min(window.innerHeight - h, S.ppos.y));
+    pan.style.left = S.ppos.x + 'px'; pan.style.top = S.ppos.y + 'px'; pan.style.bottom = 'auto'; pan.style.transform = 'none';
+  }
+  var hd = pan.querySelector('.hd'), pdrag = null;
+  hd.addEventListener('pointerdown', function (e) {
+    var t = e.composedPath()[0];
+    if (t && t.closest && t.closest('button')) return;
+    var r = pan.getBoundingClientRect();
+    if (!S.ppos) S.ppos = { x: r.left, y: r.top };
+    pdrag = { sx: e.clientX, sy: e.clientY, ox: S.ppos.x, oy: S.ppos.y };
+    hd.setPointerCapture(e.pointerId);
+  });
+  hd.addEventListener('pointermove', function (e) {
+    if (!pdrag) return;
+    S.ppos = { x: pdrag.ox + e.clientX - pdrag.sx, y: pdrag.oy + e.clientY - pdrag.sy };
+    applyPanPos();
+  });
+  hd.addEventListener('pointerup', function () { if (pdrag) { pdrag = null; save(); } });
+
   function setOpen(v) {
     S.open = v; pan.classList.toggle('show', v); ico.style.display = v ? 'none' : 'flex'; save();
-    if (v) render();
+    if (v) { applyPanPos(); render(); }
   }
   function toast(t) {
     var el = S.open ? $('toast') : $('itoast'); el.textContent = t; el.style.display = 'block';
@@ -308,7 +332,7 @@
       S.groups.splice(S.groups.indexOf(g), 1); S.cur = S.groups.length ? S.groups[0].id : null; save(); render();
     });
   };
-  $('bBig').onclick = function () { S.big = !S.big; pan.classList.toggle('big', S.big); save(); };
+  $('bBig').onclick = function () { S.big = !S.big; pan.classList.toggle('big', S.big); applyPanPos(); save(); };
   $('bMin').onclick = function () { setOpen(false); };
   var hidden = false;
   function hideAll() { S.open = false; save(); hidden = true; host.style.display = 'none'; }
@@ -327,7 +351,7 @@
     copyText(allNames(all));
   };
   $('cx').addEventListener('click', function (e) { e.stopPropagation(); hideAll(); });
-  window.addEventListener('resize', place);
+  window.addEventListener('resize', function () { place(); applyPanPos(); });
 
   window.__esbYagma = { v: VER, toggle: function () { if (hidden) { hidden = false; host.style.display = ''; setOpen(true); } else setOpen(!S.open); } };
   pan.classList.toggle('big', S.big);
