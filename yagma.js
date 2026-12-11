@@ -7,7 +7,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VER = 10;
+  var VER = 11;
   if (window.__esbYagma && window.__esbYagma.v === VER) { window.__esbYagma.toggle(); return; }
   // eski sürüm sayfada kaldıysa temizle
   [].slice.call(document.querySelectorAll('body > div')).forEach(function (d) { if (d.shadowRoot && d.shadowRoot.getElementById('ico')) d.remove(); });
@@ -35,10 +35,10 @@
   root.innerHTML = '<style>' +
     '*{box-sizing:border-box;font-family:Georgia,serif}' +
     '.ico{position:fixed;height:54px;border-radius:14px;background:#1c1409;border:2px solid #c9a24a;color:#e8c872;display:flex;align-items:center;gap:4px;padding:4px;user-select:none;-webkit-user-select:none;box-shadow:0 3px 10px #000a}' +
-    '.ib{height:44px;min-width:46px;border-radius:9px;border:1px solid #6b5a2e;background:#3a3020;color:#f1d98a;font-size:12px;line-height:1.15;padding:0 6px}' +
+    '.ib{flex:0 0 auto;height:44px;min-width:46px;border-radius:9px;border:1px solid #6b5a2e;background:#3a3020;color:#f1d98a;font-size:12px;line-height:1.15;padding:0 6px}' +
     '.ib.sm2{min-width:34px;font-size:17px}' +
-    '.imid{min-width:92px;max-width:130px;text-align:center;touch-action:none;cursor:pointer;line-height:1.25}' +
-    '.imid b{display:block;font-size:14px}.imid span{display:block;font-size:11px;color:#c9b27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.imid{flex:0 0 120px;width:120px;overflow:hidden;text-align:center;touch-action:none;cursor:pointer;line-height:1.25}' +
+    '.imid b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.imid span{display:block;font-size:11px;color:#c9b27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.itoast{position:absolute;left:0;right:0;top:-36px;background:#111;border:1px solid #c9a24a;color:#fff;border-radius:8px;font-size:12px;padding:5px 8px;display:none;text-align:center}' +
     '.row.done .nm{opacity:.5}.row.done .no_{color:#6fd16f}.ft .btn{font-size:13px;padding:0 6px}' +
     '.cx{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#a02020;border:1px solid #e0b040;color:#fff;font-size:14px;line-height:19px;text-align:center}' +
@@ -73,7 +73,7 @@
     '</style>' +
     '<div class="ico" id="ico"><button class="ib" id="iPrev">◀<br>Geri</button><div class="imid" id="imid" title="Dokun: aynı köye tekrar git. Sürükle: taşı"><b id="iCnt">⚔</b><span id="iNm"></span></div><button class="ib" id="iNext">İleri<br>▶</button><button class="ib sm2" id="iList">☰</button><span class="cx" id="cx">×</span><div class="itoast" id="itoast"></div></div>' +
     '<div class="pan" id="pan">' +
-    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v10</span></div>' +
+    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v11</span></div>' +
     '  <button class="hb" id="bBig" title="Büyüt/Küçült">⤢</button><button class="hb" id="bMin" title="İkona küçült">–</button><button class="hb x" id="bX" title="Kapat">✕</button></div>' +
     ' <div class="tb"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button></div>' +
     ' <div class="grp"><div class="chips" id="chips"></div><button class="sm" id="gEd" title="Grubu düzenle">✎</button><button class="sm" id="gDel" title="Grubu sil">🗑</button><button class="btn" id="gAdd">+ Grup</button></div>' +
