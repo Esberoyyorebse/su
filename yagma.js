@@ -7,7 +7,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VER = 8;
+  var VER = 10;
   if (window.__esbYagma && window.__esbYagma.v === VER) { window.__esbYagma.toggle(); return; }
   // eski sürüm sayfada kaldıysa temizle
   [].slice.call(document.querySelectorAll('body > div')).forEach(function (d) { if (d.shadowRoot && d.shadowRoot.getElementById('ico')) d.remove(); });
@@ -73,7 +73,7 @@
     '</style>' +
     '<div class="ico" id="ico"><button class="ib" id="iPrev">◀<br>Geri</button><div class="imid" id="imid" title="Dokun: aynı köye tekrar git. Sürükle: taşı"><b id="iCnt">⚔</b><span id="iNm"></span></div><button class="ib" id="iNext">İleri<br>▶</button><button class="ib sm2" id="iList">☰</button><span class="cx" id="cx">×</span><div class="itoast" id="itoast"></div></div>' +
     '<div class="pan" id="pan">' +
-    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v8</span></div>' +
+    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v10</span></div>' +
     '  <button class="hb" id="bBig" title="Büyüt/Küçült">⤢</button><button class="hb" id="bMin" title="İkona küçült">–</button><button class="hb x" id="bX" title="Kapat">✕</button></div>' +
     ' <div class="tb"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button></div>' +
     ' <div class="grp"><div class="chips" id="chips"></div><button class="sm" id="gEd" title="Grubu düzenle">✎</button><button class="sm" id="gDel" title="Grubu sil">🗑</button><button class="btn" id="gAdd">+ Grup</button></div>' +
@@ -307,12 +307,26 @@
     var name = $('fN').value.trim(), c = parseCoord($('fC').value);
     if (!name) { toast('İsim yaz'); return; }
     if (!c) { toast('Koordinat: X,Y  örn. 25155,5175'); return; }
-    if (editId) { var it = S.items.filter(function (i) { return i.id === editId; })[0]; if (it) { it.name = name; it.x = c.x; it.y = c.y; } }
-    else {
-      if (!curG()) { var g = { id: uid(), name: 'Genel', last: null }; S.groups.push(g); S.cur = g.id; }
-      S.items.push({ id: uid(), gid: S.cur, name: name, x: c.x, y: c.y });
+    var editing = editId ? S.items.filter(function (i) { return i.id === editId; })[0] : null;
+    var tgid = editing ? editing.gid : S.cur;
+    var same = S.items.filter(function (i) { return i.x === c.x && i.y === c.y && i.id !== editId; });
+    var inGroup = same.filter(function (i) { return i.gid === tgid; })[0];
+    if (inGroup) { toast('Bu konum listede mevcut: ' + inGroup.name); return; }
+    function commit() {
+      if (editing) { editing.name = name; editing.x = c.x; editing.y = c.y; }
+      else {
+        if (!curG()) { var g = { id: uid(), name: 'Genel', last: null }; S.groups.push(g); S.cur = g.id; }
+        S.items.push({ id: uid(), gid: S.cur, name: name, x: c.x, y: c.y });
+      }
+      editId = null; form.classList.remove('show'); save(); render();
     }
-    editId = null; form.classList.remove('show'); save(); render();
+    var other = same[0];
+    if (other) {
+      var og = S.groups.filter(function (g) { return g.id === other.gid; })[0];
+      confirmBox('Bu konum "' + (og ? og.name : 'başka bir grup') + '" grubunda da mevcut (' + other.name + '). Yine de bu gruba eklensin mi?', commit);
+      return;
+    }
+    commit();
   };
   // gruplar
   $('gAdd').onclick = function () { editGid = null; $('gN').value = ''; form.classList.remove('show'); gform.classList.add('show'); $('gN').focus(); };
