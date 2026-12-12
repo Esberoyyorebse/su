@@ -7,7 +7,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VER = 11;
+  var VER = 14;
   if (window.__esbYagma && window.__esbYagma.v === VER) { window.__esbYagma.toggle(); return; }
   // eski sürüm sayfada kaldıysa temizle
   [].slice.call(document.querySelectorAll('body > div')).forEach(function (d) { if (d.shadowRoot && d.shadowRoot.getElementById('ico')) d.remove(); });
@@ -53,7 +53,7 @@
     '.tb input{flex:1;min-width:0;height:38px;border-radius:8px;border:0;padding:0 10px;font-size:15px}' +
     '.btn{height:38px;padding:0 12px;border-radius:8px;border:1px solid #6b5a2e;background:#3a3020;color:#f1d98a;font-size:14px}' +
     '.form{display:none;gap:6px;padding:0 8px 8px;flex-wrap:wrap}.form.show{display:flex}' +
-    '.form input{flex:1 1 120px;min-width:0;height:38px;border-radius:8px;border:0;padding:0 10px;font-size:15px}' +
+    '.tb .btn{padding:0 8px;font-size:13px}.form textarea{flex:1 1 100%;min-width:0;height:120px;border-radius:8px;border:0;padding:8px 10px;font-size:14px}.form select{flex:1 1 120px;min-width:0;height:38px;border-radius:8px;border:0;padding:0 8px;font-size:15px}.form input{flex:1 1 120px;min-width:0;height:38px;border-radius:8px;border:0;padding:0 10px;font-size:15px}' +
     '.form .ok{background:#2f6b2f;color:#fff}.form .no{background:#5a2222;color:#fff}' +
     '.lst{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 8px;border-top:1px solid #3a3020}' +
     '.row{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid #3a3326}' +
@@ -73,12 +73,14 @@
     '</style>' +
     '<div class="ico" id="ico"><button class="ib" id="iPrev">◀<br>Geri</button><div class="imid" id="imid" title="Dokun: aynı köye tekrar git. Sürükle: taşı"><b id="iCnt">⚔</b><span id="iNm"></span></div><button class="ib" id="iNext">İleri<br>▶</button><button class="ib sm2" id="iList">☰</button><span class="cx" id="cx">×</span><div class="itoast" id="itoast"></div></div>' +
     '<div class="pan" id="pan">' +
-    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v11</span></div>' +
+    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v14</span></div>' +
     '  <button class="hb" id="bBig" title="Büyüt/Küçült">⤢</button><button class="hb" id="bMin" title="İkona küçült">–</button><button class="hb x" id="bX" title="Kapat">✕</button></div>' +
-    ' <div class="tb"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button></div>' +
+    ' <div class="tb"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button><button class="btn" id="bSort">Sırala</button><button class="btn" id="bBulk">Toplu</button></div>' +
     ' <div class="grp"><div class="chips" id="chips"></div><button class="sm" id="gEd" title="Grubu düzenle">✎</button><button class="sm" id="gDel" title="Grubu sil">🗑</button><button class="btn" id="gAdd">+ Grup</button></div>' +
     ' <div class="form" id="gform"><input id="gN" placeholder="Grup adı (örn. Ezik)"><button class="btn ok" id="gOk">Kaydet</button><button class="btn no" id="gNo">İptal</button></div>' +
-    ' <div class="form" id="form"><input id="fN" placeholder="İsim"><input id="fC" placeholder="X,Y  (25155,5175)" inputmode="text">' +
+    ' <div class="form" id="sform"><input id="sC" placeholder="Konum X,Y  (25155,5175)"><button class="btn ok" id="sOk">Bu grup</button><button class="btn ok" id="sAll">Hepsi</button><button class="btn no" id="sNo">İptal</button></div>' +
+    ' <div class="form" id="tform"><textarea id="tTx" placeholder="Her satıra bir köy:&#10;Musto58 24345,5805&#10;merkez 25155,5175"></textarea><button class="btn ok" id="tOk">Ekle</button><button class="btn no" id="tNo">İptal</button></div>' +
+    ' <div class="form" id="form"><input id="fN" placeholder="İsim"><input id="fC" placeholder="X,Y  (25155,5175)" inputmode="text"><select id="fG" title="Grup"></select><button class="btn" id="fCp" title="Seçili gruba kopyasını ekle">Kopyala</button>' +
     '  <button class="btn ok" id="fOk">Kaydet</button><button class="btn no" id="fNo">İptal</button></div>' +
     ' <div class="info" id="info"></div>' +
     ' <div class="lst" id="lst"></div>' +
@@ -274,7 +276,7 @@
       if (g && g.last === it.id) { var l = document.createElement('span'); l.className = 'last'; l.textContent = 'En son gidildi'; co.appendChild(l); }
       inf.appendChild(nm); inf.appendChild(co);
       var git = btn('git', 'GİT', function () { go(it); });
-      var ed = btn('sm', '✎', function () { editId = it.id; $('fN').value = it.name; $('fC').value = it.x + ',' + it.y; gform.classList.remove('show'); form.classList.add('show'); });
+      var ed = btn('sm', '✎', function () { editId = it.id; $('fN').value = it.name; $('fC').value = it.x + ',' + it.y; fillFG(it.gid); sform.classList.remove('show'); tform.classList.remove('show'); gform.classList.remove('show'); form.classList.add('show'); });
       var de = btn('sm', '🗑', function () { confirmBox('"' + it.name + '" silinsin mi?', function () { S.items.splice(S.items.indexOf(it), 1); save(); render(); }); });
       var mv = document.createElement('div'); mv.className = 'mv';
       mv.appendChild(btn('sm', '▲', function () { move(L, idx, -1); }));
@@ -292,7 +294,7 @@
   }
 
   // ---- olaylar
-  var gform = $('gform'), editGid = null;
+  var gform = $('gform'), sform = $('sform'), tform = $('tform'), editGid = null;
   function allNames(arr) { return arr.map(function (i) { return i.name; }).join('\n'); }
   function copyText(t) {
     if (!t) { toast('Liste boş'); return; }
@@ -300,20 +302,34 @@
     function fb() { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Kopyalanamadı'); } a.remove(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
   }
+  function fillFG(gid) {
+    var sel = $('fG'); sel.innerHTML = '';
+    S.groups.forEach(function (g) { var o = document.createElement('option'); o.value = g.id; o.textContent = g.name; sel.appendChild(o); });
+    sel.value = gid; sel.style.display = S.groups.length > 1 ? '' : 'none'; $('fCp').style.display = S.groups.length > 1 ? '' : 'none';
+  }
   $('q').oninput = function () { S.q = this.value; render(); };
-  $('bAdd').onclick = function () { editId = null; $('fN').value = ''; $('fC').value = ''; gform.classList.remove('show'); form.classList.add('show'); $('fN').focus(); };
+  $('bAdd').onclick = function () { editId = null; $('fN').value = ''; $('fC').value = ''; $('fG').style.display = 'none'; $('fCp').style.display = 'none'; sform.classList.remove('show'); tform.classList.remove('show'); gform.classList.remove('show'); form.classList.add('show'); $('fN').focus(); };
   $('fNo').onclick = function () { form.classList.remove('show'); editId = null; };
   $('fOk').onclick = function () {
     var name = $('fN').value.trim(), c = parseCoord($('fC').value);
     if (!name) { toast('İsim yaz'); return; }
     if (!c) { toast('Koordinat: X,Y  örn. 25155,5175'); return; }
     var editing = editId ? S.items.filter(function (i) { return i.id === editId; })[0] : null;
-    var tgid = editing ? editing.gid : S.cur;
+    var tgid = editing ? ($('fG').value || editing.gid) : S.cur;
     var same = S.items.filter(function (i) { return i.x === c.x && i.y === c.y && i.id !== editId; });
     var inGroup = same.filter(function (i) { return i.gid === tgid; })[0];
     if (inGroup) { toast('Bu konum listede mevcut: ' + inGroup.name); return; }
     function commit() {
-      if (editing) { editing.name = name; editing.x = c.x; editing.y = c.y; }
+      if (editing) {
+        editing.name = name; editing.x = c.x; editing.y = c.y;
+        if (tgid !== editing.gid) {
+          var og = S.groups.filter(function (g) { return g.id === editing.gid; })[0], ng = S.groups.filter(function (g) { return g.id === tgid; })[0];
+          if (og && og.last === editing.id) og.last = null;
+          editing.gid = tgid; editing.done = false;
+          S.items.splice(S.items.indexOf(editing), 1); S.items.push(editing);
+          toast('Taşındı: ' + (ng ? ng.name : ''));
+        }
+      }
       else {
         if (!curG()) { var g = { id: uid(), name: 'Genel', last: null }; S.groups.push(g); S.cur = g.id; }
         S.items.push({ id: uid(), gid: S.cur, name: name, x: c.x, y: c.y });
@@ -328,9 +344,66 @@
     }
     commit();
   };
+  // konuma göre sırala (seçili grup, yakından uzağa)
+  $('bSort').onclick = function () {
+    if (!curG()) { toast('Önce grup ekle'); return; }
+    form.classList.remove('show'); gform.classList.remove('show'); sform.classList.add('show'); $('sC').focus();
+  };
+  $('sNo').onclick = function () { sform.classList.remove('show'); tform.classList.remove('show'); };
+  function sortGroups(gids, c) {
+    gids.forEach(function (gid) {
+      var L = S.items.filter(function (i) { return i.gid === gid; });
+      var pos = L.map(function (i) { return S.items.indexOf(i); }).sort(function (a, b) { return a - b; });
+      var sorted = L.map(function (i) { return { i: i, d: Math.hypot(i.x - c.x, i.y - c.y) }; }).sort(function (a, b) { return a.d - b.d; });
+      sorted.forEach(function (o, k) { S.items[pos[k]] = o.i; });
+    });
+  }
+  function doSort(all) {
+    var c = parseCoord($('sC').value), g = curG();
+    if (!c) { toast('Konum: X,Y  örn. 25155,5175'); return; }
+    if (!S.items.length) { toast('Liste boş'); return; }
+    confirmBox((all ? 'Bütün gruplardaki köyler ' : '"' + g.name + '" grubu ') + c.x + ',' + c.y + ' konumuna yakından uzağa sıralansın mı? Şu anki sıra değişir.', function () {
+      sortGroups(all ? S.groups.map(function (x) { return x.id; }) : [g.id], c);
+      sform.classList.remove('show'); save(); render(); toast('Sıralandı');
+    });
+  }
+  $('sOk').onclick = function () { doSort(false); };
+  $('sAll').onclick = function () { doSort(true); };
+  // seçili köyü başka gruba kopyala (orijinal yerinde kalır)
+  $('fCp').onclick = function () {
+    var it = S.items.filter(function (i) { return i.id === editId; })[0], tg = $('fG').value;
+    if (!it) return;
+    if (tg === it.gid) { toast('Kopyalamak için başka bir grup seç'); return; }
+    if (S.items.some(function (i) { return i.gid === tg && i.x === it.x && i.y === it.y; })) { toast('Bu konum o grupta mevcut'); return; }
+    var ng = S.groups.filter(function (g) { return g.id === tg; })[0];
+    S.items.push({ id: uid(), gid: tg, name: it.name, x: it.x, y: it.y });
+    editId = null; form.classList.remove('show'); save(); render(); toast('Kopyalandı: ' + (ng ? ng.name : ''));
+  };
+  // toplu ekle: her satır "isim x,y" (metni sen yazarsın, sunucudan bir şey çekilmez)
+  $('bBulk').onclick = function () { form.classList.remove('show'); gform.classList.remove('show'); sform.classList.remove('show'); tform.classList.add('show'); $('tTx').focus(); };
+  $('tNo').onclick = function () { tform.classList.remove('show'); };
+  $('tOk').onclick = function () {
+    var lines = $('tTx').value.split(/\r?\n/), add = [], dup = 0, bad = 0;
+    var have = {}; gItems().forEach(function (i) { have[i.x + ',' + i.y] = 1; });
+    lines.forEach(function (ln) {
+      if (!ln.trim()) return;
+      var m = ln.match(/(\d{1,6})\s*[,|]\s*(\d{1,6})/);
+      if (!m) { bad++; return; }
+      var x = +m[1], y = +m[2], k = x + ',' + y;
+      if (have[k]) { dup++; return; }
+      have[k] = 1;
+      var name = ln.slice(0, m.index).replace(/[\s\-·:|,]+$/, '').trim() || k;
+      add.push({ name: name, x: x, y: y });
+    });
+    if (!add.length) { toast('Eklenecek köy yok' + (bad ? ' (koordinatsız ' + bad + ')' : '') + (dup ? ' (zaten var ' + dup + ')' : '')); return; }
+    if (!curG()) { var g = { id: uid(), name: 'Genel', last: null, tur: 0 }; S.groups.push(g); S.cur = g.id; }
+    add.forEach(function (c) { S.items.push({ id: uid(), gid: S.cur, name: c.name, x: c.x, y: c.y }); });
+    $('tTx').value = ''; tform.classList.remove('show'); save(); render();
+    toast(add.length + ' köy eklendi' + (dup ? ', zaten var: ' + dup : '') + (bad ? ', koordinatsız: ' + bad : ''));
+  };
   // gruplar
-  $('gAdd').onclick = function () { editGid = null; $('gN').value = ''; form.classList.remove('show'); gform.classList.add('show'); $('gN').focus(); };
-  $('gEd').onclick = function () { var g = curG(); if (!g) { toast('Grup yok'); return; } editGid = g.id; $('gN').value = g.name; form.classList.remove('show'); gform.classList.add('show'); $('gN').focus(); };
+  $('gAdd').onclick = function () { editGid = null; $('gN').value = ''; form.classList.remove('show'); sform.classList.remove('show'); tform.classList.remove('show'); gform.classList.add('show'); $('gN').focus(); };
+  $('gEd').onclick = function () { var g = curG(); if (!g) { toast('Grup yok'); return; } editGid = g.id; $('gN').value = g.name; form.classList.remove('show'); sform.classList.remove('show'); tform.classList.remove('show'); gform.classList.add('show'); $('gN').focus(); };
   $('gNo').onclick = function () { gform.classList.remove('show'); editGid = null; };
   $('gOk').onclick = function () {
     var name = $('gN').value.trim(); if (!name) { toast('Grup adı yaz'); return; }
