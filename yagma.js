@@ -7,7 +7,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VER = 14;
+  var VER = 15;
   if (window.__esbYagma && window.__esbYagma.v === VER) { window.__esbYagma.toggle(); return; }
   // eski sürüm sayfada kaldıysa temizle
   [].slice.call(document.querySelectorAll('body > div')).forEach(function (d) { if (d.shadowRoot && d.shadowRoot.getElementById('ico')) d.remove(); });
@@ -73,7 +73,7 @@
     '</style>' +
     '<div class="ico" id="ico"><button class="ib" id="iPrev">◀<br>Geri</button><div class="imid" id="imid" title="Dokun: aynı köye tekrar git. Sürükle: taşı"><b id="iCnt">⚔</b><span id="iNm"></span></div><button class="ib" id="iNext">İleri<br>▶</button><button class="ib sm2" id="iList">☰</button><span class="cx" id="cx">×</span><div class="itoast" id="itoast"></div></div>' +
     '<div class="pan" id="pan">' +
-    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v14</span></div>' +
+    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v15</span></div>' +
     '  <button class="hb" id="bBig" title="Büyüt/Küçült">⤢</button><button class="hb" id="bMin" title="İkona küçült">–</button><button class="hb x" id="bX" title="Kapat">✕</button></div>' +
     ' <div class="tb"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button><button class="btn" id="bSort">Sırala</button><button class="btn" id="bBulk">Toplu</button></div>' +
     ' <div class="grp"><div class="chips" id="chips"></div><button class="sm" id="gEd" title="Grubu düzenle">✎</button><button class="sm" id="gDel" title="Grubu sil">🗑</button><button class="btn" id="gAdd">+ Grup</button></div>' +
@@ -174,9 +174,23 @@
   });
   hd.addEventListener('pointerup', function () { if (pdrag) { pdrag = null; save(); } });
 
+  var dupAsked = false;
+  function checkDupes() {
+    var seen = {}, del = [];
+    S.items.forEach(function (i) { var k = i.gid + '|' + i.x + ',' + i.y; if (seen[k]) del.push({ it: i, keep: seen[k] }); else seen[k] = i; });
+    if (!del.length) return;
+    confirmBox('Aynı grupta aynı koordinatlı ' + del.length + ' tekrar eden köy var. Tekrarlar silinsin mi? (İlk kayıt kalır)', function () {
+      del.forEach(function (d) {
+        S.groups.forEach(function (g) { if (g.last === d.it.id) g.last = d.keep.id; });
+        var n = S.items.indexOf(d.it); if (n >= 0) S.items.splice(n, 1);
+      });
+      save(); render(); toast(del.length + ' tekrar silindi');
+    });
+  }
+
   function setOpen(v) {
     S.open = v; pan.classList.toggle('show', v); ico.style.display = v ? 'none' : 'flex'; save();
-    if (v) { applyPanPos(); render(); }
+    if (v) { applyPanPos(); render(); if (!dupAsked) { dupAsked = true; checkDupes(); } }
   }
   function toast(t) {
     var el = S.open ? $('toast') : $('itoast'); el.textContent = t; el.style.display = 'block';
@@ -376,8 +390,15 @@
     if (tg === it.gid) { toast('Kopyalamak için başka bir grup seç'); return; }
     if (S.items.some(function (i) { return i.gid === tg && i.x === it.x && i.y === it.y; })) { toast('Bu konum o grupta mevcut'); return; }
     var ng = S.groups.filter(function (g) { return g.id === tg; })[0];
-    S.items.push({ id: uid(), gid: tg, name: it.name, x: it.x, y: it.y });
-    editId = null; form.classList.remove('show'); save(); render(); toast('Kopyalandı: ' + (ng ? ng.name : ''));
+    function doCopy() {
+      S.items.push({ id: uid(), gid: tg, name: it.name, x: it.x, y: it.y });
+      editId = null; form.classList.remove('show'); save(); render(); toast('Kopyalandı: ' + (ng ? ng.name : ''));
+    }
+    var third = S.items.filter(function (i) { return i.x === it.x && i.y === it.y && i.gid !== it.gid && i.gid !== tg; })[0];
+    if (third) {
+      var tgn = S.groups.filter(function (g) { return g.id === third.gid; })[0];
+      confirmBox('Bu konum "' + (tgn ? tgn.name : 'başka bir grup') + '" grubunda da mevcut. Yine de kopyalansın mı?', doCopy);
+    } else doCopy();
   };
   // toplu ekle: her satır "isim x,y" (metni sen yazarsın, sunucudan bir şey çekilmez)
   $('bBulk').onclick = function () { form.classList.remove('show'); gform.classList.remove('show'); sform.classList.remove('show'); tform.classList.add('show'); $('tTx').focus(); };
