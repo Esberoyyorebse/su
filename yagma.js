@@ -7,7 +7,7 @@
 // ==/UserScript==
 (function () {
   'use strict';
-  var VER = 15;
+  var VER = 16;
   if (window.__esbYagma && window.__esbYagma.v === VER) { window.__esbYagma.toggle(); return; }
   // eski sürüm sayfada kaldıysa temizle
   [].slice.call(document.querySelectorAll('body > div')).forEach(function (d) { if (d.shadowRoot && d.shadowRoot.getElementById('ico')) d.remove(); });
@@ -73,7 +73,7 @@
     '</style>' +
     '<div class="ico" id="ico"><button class="ib" id="iPrev">◀<br>Geri</button><div class="imid" id="imid" title="Dokun: aynı köye tekrar git. Sürükle: taşı"><b id="iCnt">⚔</b><span id="iNm"></span></div><button class="ib" id="iNext">İleri<br>▶</button><button class="ib sm2" id="iList">☰</button><span class="cx" id="cx">×</span><div class="itoast" id="itoast"></div></div>' +
     '<div class="pan" id="pan">' +
-    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v15</span></div>' +
+    ' <div class="hd"><div class="tt">By Esberoy | Yağma Listesi <span style="opacity:.45;font-size:10px">v16</span></div>' +
     '  <button class="hb" id="bBig" title="Büyüt/Küçült">⤢</button><button class="hb" id="bMin" title="İkona küçült">–</button><button class="hb x" id="bX" title="Kapat">✕</button></div>' +
     ' <div class="tb"><input id="q" placeholder="Listede ara..."><button class="btn" id="bAdd">+ Ekle</button><button class="btn" id="bSort">Sırala</button><button class="btn" id="bBulk">Toplu</button></div>' +
     ' <div class="grp"><div class="chips" id="chips"></div><button class="sm" id="gEd" title="Grubu düzenle">✎</button><button class="sm" id="gDel" title="Grubu sil">🗑</button><button class="btn" id="gAdd">+ Grup</button></div>' +
@@ -453,7 +453,7 @@
     if (!S.items.length && !S.groups.length) { toast('Liste zaten boş'); return; }
     confirmBox('Tüm grupları ve tüm listeyi silmeyi onaylıyor musunuz?', function () { S.items = []; S.groups = []; S.cur = null; save(); render(); });
   };
-  $('bCpyG').onclick = function () { copyText(allNames(gItems())); };
+  $('bCpyG').onclick = function () { copyText(gItems().map(function (i) { return i.name + ' ' + i.x + ',' + i.y; }).join('\n')); };
   $('bCpy').onclick = function () {
     var all = []; S.groups.forEach(function (g) { all = all.concat(S.items.filter(function (i) { return i.gid === g.id; })); });
     copyText(allNames(all));
